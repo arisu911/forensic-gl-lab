@@ -18,7 +18,7 @@ flowchart LR
     R1 --> R2["earnings_quality.sql<br/>Indirect OCF & Sloan Ratio"]
     W --> J1["jet_rules.sql<br/>WK/Holiday, Round-Sum, SoD, Dup Vendors"]
     J1 --> B["jet.py<br/>Benford's Law (Chi-Sq & Nigrini MAD)"]
-    R2 --> O["report.py<br/>Monochrome HTML Workpaper + CSV/Parquet"]
+    R2 --> O["report.py<br/>Loom Audit Working Paper + CSV/Parquet"]
     B --> O
 ```
 
