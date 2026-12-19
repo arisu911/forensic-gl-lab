@@ -1,0 +1,36 @@
+"""Configuration and thresholds for forensic GL testing."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+DEFAULT_MALAYSIAN_HOLIDAYS: tuple[str, ...] = (
+    # FY2025 major fixed Malaysian public holidays
+    "2025-01-01",
+    "2025-05-01",
+    "2025-08-31",
+    "2025-09-16",
+    "2025-12-25",
+    # FY2026 major fixed Malaysian public holidays
+    "2026-01-01",
+    "2026-05-01",
+    "2026-08-31",
+    "2026-09-16",
+    "2026-12-25",
+)
+
+
+@dataclass(frozen=True)
+class AuditConfig:
+    """Deterministic audit rule thresholds and calendar settings."""
+
+    seed: int = 42
+    currency: str = "MYR"
+    round_sum_min_amount: float = 10_000.0
+    round_sum_multiple: float = 1_000.0
+    vendor_similarity_threshold: float = 0.88
+    benford_min_amount: float = 10.0
+    sloan_elevated_threshold: float = 0.05
+    sloan_high_threshold: float = 0.08
+    ocf_ni_low_threshold: float = 0.70
+    malaysian_holidays: tuple[str, ...] = DEFAULT_MALAYSIAN_HOLIDAYS

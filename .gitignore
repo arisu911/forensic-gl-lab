@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+build/
+
+# Secrets & environment
+.env
+.env.*
+*.key
+*.pem
+*.crt
+
+# Generated outputs & local data
+dist/
+data/
+*.duckdb
+*.duckdb.wal
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Statutory audit working paper covering general ledger journal entry testing under ISA 240, Benford analytical procedures under ISA 520, and MFRS 107 indirect cash flow reconciliation.">
+  <title>General ledger journal entry testing working paper (WP-GL-240)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Hanken+Grotesk:wght@400;500&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+  <style>
+    /* Hallmark · shape: app screen · genre: editorial · theme: Loom (deal 3/3, seed statutory-audit-working-paper-a254·6030c8f9·2026-12-19·r0) · redesign: full
+     * nav: document contents bar · signature: ruled MFRS 107 cash flow bridge and ISA 240 exception schedules · states: full · loom: ecru
+     * axes: light/roman-serif/cool · posture: committed · contrast: pass · data: sample · v2.0.0 */
+    /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · replaced AI KPI cards, eyebrows, tracked caps, and middle-dot strings with ruled audit schedules */
+
+    :root {
+      color-scheme: light;
+      --space-3xs: 2px;
+      --space-2xs: 4px;
+      --space-xs: 8px;
+      --space-sm: 12px;
+      --space-md: 16px;
+      --space-lg: 24px;
+      --space-xl: 40px;
+      --space-2xl: 64px;
+      --space-3xl: 96px;
+      --space-4xl: 144px;
+
+      --text-xs: 0.75rem;
+      --text-sm: 0.875rem;
+      --text-md: 1rem;
+      --text-lg: 1.25rem;
+      --text-xl: 1.5rem;
+      --text-2xl: 2rem;
+      --text-3xl: 2.375rem;
+
+      --color-paper: oklch(95.5% 0.014 85);
+      --color-paper-2: oklch(92% 0.022 84);
+      --color-paper-3: oklch(85% 0.032 80);
+      --color-ink: oklch(21% 0.012 60);
+      --color-ink-2: oklch(31% 0.012 60);
+      --color-muted: oklch(46% 0.014 62);
+      --color-rule: oklch(83% 0.022 84);
+      --color-rule-ink: oklch(21% 0.012 60);
+      --color-accent: oklch(34% 0.115 267);
+      --color-accent-2: oklch(43% 0.125 267);
+      --color-accent-ink: oklch(95.5% 0.014 85);
+      --color-focus: oklch(43% 0.15 267);
+      --color-error: oklch(52% 0.19 27);
+      --color-success: oklch(50% 0.12 150);
+
+      --font-display: "Libre Caslon Display", "Libre Caslon Text", ui-serif, Georgia, serif;
+      --font-body: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+      --font-outlier: "DM Mono", ui-monospace, monospace;
+
+      --radius-card: 0;
+      --radius-pill: 0;
+      --rule-hair: 1px;
+      --rule-ink: 2px;
+      --shadow-card: none;
+      --tracking-display: -0.01em;
+      --display-weight: 400;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --container: 1200px;
+      --gutter: 40px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-x: clip;
+    }
+
+    html {
+      scrollbar-color: var(--color-muted) var(--color-paper);
+      scroll-padding-top: var(--space-2xl);
+    }
+
+    body {
+      margin: 0;
+      background: var(--color-paper);
+      color: var(--color-ink-2);
+      font-family: var(--font-body);
+      font-size: var(--text-md);
+      font-weight: 400;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      caret-color: var(--color-accent);
+    }
+
+    ::selection {
+      background: color-mix(in oklab, var(--color-accent) 22%, transparent);
+      color: var(--color-ink);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--color-focus);
+      outline-offset: 2px;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: var(--display-weight);
+      font-synthesis: none;
+      letter-spacing: var(--tracking-display);
+      color: var(--color-ink);
+      overflow-wrap: break-word;
+      min-width: 0;
+      text-wrap: balance;
+    }
+
+    h1 {
+      font-size: var(--text-3xl);
+      line-height: 1.04;
+      max-width: 24ch;
+    }
+
+    h2 {
+      font-size: var(--text-2xl);
+      line-height: 1.08;
+      max-width: 34ch;
+    }
+
+    h3 {
+      font-family: var(--font-body);
+      font-size: var(--text-lg);
+      font-weight: 500;
+      line-height: 1.25;
+      max-width: 48ch;
+      color: var(--color-ink);
+    }
+
+    p {
+      margin: 0;
+      text-wrap: pretty;
+      max-width: 68ch;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: var(--container);
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
+
+    .contents-bar {
+      border-bottom: var(--rule-ink) solid var(--color-rule-ink);
+      background: var(--color-paper);
+    }
+
+    .contents-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-lg);
+      padding-block: var(--space-md);
+      overflow-x: auto;
+    }
+
+    .nav-brand {
+      font-family: var(--font-body);
+      font-weight: 500;
+      font-size: var(--text-sm);
+      color: var(--color-ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: var(--space-lg);
+      flex-wrap: nowrap;
+    }
+
+    .nav-links a {
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--color-ink-2);
+      white-space: nowrap;
+      padding-block: var(--space-2xs);
+      border-bottom: 2px solid transparent;
+      transition: border-color var(--dur-short) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .nav-links a:hover {
+      color: var(--color-ink);
+      border-bottom-color: var(--color-accent);
+    }
+
+    .nav-links a:active {
+      color: var(--color-accent);
+      border-bottom-color: var(--color-accent);
+      transform: translateY(1px);
+    }
+
+    .masthead {
+      padding-block: var(--space-xl) var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: end;
+    }
+
+    .masthead-lead {
+      margin-top: var(--space-sm);
+      color: var(--color-muted);
+      font-size: var(--text-md);
+      max-width: 56ch;
+    }
+
+    .control-grid {
+      margin: 0;
+      border-top: var(--rule-ink) solid var(--color-rule-ink);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    }
+
+    .control-grid dt,
+    .control-grid dd {
+      margin: 0;
+      padding-block: var(--space-xs);
+      border-bottom: var(--rule-hair) solid var(--color-rule);
+      font-size: var(--text-sm);
+    }
+
+    .control-grid dt {
+      color: var(--color-muted);
+      font-weight: 500;
+      padding-right: var(--space-md);
+    }
+
+    .control-grid dd {
+      color: var(--color-ink);
+      text-align: right;
+    }
+
+    .summary-strip {
+      border-top: var(--rule-ink) solid var(--color-rule-ink);
+      border-bottom: var(--rule-hair) solid var(--color-rule);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-bottom: var(--space-xl);
+    }
+
+    .summary-cell {
+      padding-block: var(--space-lg);
+      padding-inline: var(--space-lg);
+      border-left: var(--rule-hair) solid var(--color-rule);
+      min-width: 0;
+    }
+
+    .summary-cell:first-child {
+      border-left: 0;
+      padding-left: 0;
+    }
+
+    .summary-cell:last-child {
+      padding-right: 0;
+    }
+
+    .summary-label {
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--color-muted);
+      margin-bottom: var(--space-xs);
+    }
+
+    .summary-figure {
+      font-family: var(--font-display);
+      font-size: var(--text-2xl);
+      line-height: 1.05;
+      color: var(--color-ink);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: var(--space-xs);
+    }
+
+    .summary-note {
+      font-size: var(--text-sm);
+      color: var(--color-muted);
+    }
+
+    .schedule {
+      padding-top: var(--space-xl);
+      padding-bottom: var(--space-lg);
+      border-top: var(--rule-ink) solid var(--color-rule-ink);
+    }
+
+    .schedule-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: end;
+      margin-bottom: var(--space-lg);
+    }
+
+    .schedule-note {
+      font-size: var(--text-sm);
+      color: var(--color-muted);
+      justify-self: end;
+      text-align: right;
+      max-width: 44ch;
+    }
+
+    .sub-schedule {
+      margin-top: var(--space-xl);
+      padding-top: var(--space-md);
+      border-top: var(--rule-hair) solid var(--color-rule);
+    }
+
+    .sub-schedule-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-lg);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-md);
+    }
+
+    .sub-schedule-note {
+      font-size: var(--text-sm);
+      color: var(--color-muted);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--text-sm);
+      line-height: 1.4;
+    }
+
+    th, td {
+      padding-block: var(--space-sm);
+      padding-inline: var(--space-sm);
+      border-bottom: var(--rule-hair) solid var(--color-rule);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th:first-child, td:first-child {
+      padding-left: 0;
+    }
+
+    th:last-child, td:last-child {
+      padding-right: 0;
+    }
+
+    thead th {
+      font-family: var(--font-body);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--color-muted);
+      border-top: var(--rule-ink) solid var(--color-rule-ink);
+      border-bottom: var(--rule-ink) solid var(--color-rule-ink);
+      white-space: nowrap;
+    }
+
+    tfoot td {
+      font-weight: 500;
+      color: var(--color-ink);
+      background: var(--color-paper-2);
+      border-top: var(--rule-ink) solid var(--color-rule-ink);
+      border-bottom: var(--rule-ink) solid var(--color-rule-ink);
+    }
+
+    .num {
+      text-align: right;
+      font-family: var(--font-outlier);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .ref {
+      font-family: var(--font-outlier);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      color: var(--color-ink);
+    }
+
+    .row-subtotal td {
+      font-weight: 500;
+      color: var(--color-ink);
+      border-top: var(--rule-hair) solid var(--color-rule-ink);
+    }
+
+    .row-highlight td {
+      font-weight: 500;
+      color: var(--color-ink);
+      background: var(--color-paper-2);
+      border-top: var(--rule-ink) solid var(--color-rule-ink);
+      border-bottom: var(--rule-ink) solid var(--color-rule-ink);
+    }
+
+    .row-group-head td {
+      padding-top: var(--space-md);
+      font-weight: 500;
+      color: var(--color-muted);
+      border-bottom: var(--rule-hair) solid var(--color-rule);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: var(--space-3xs) var(--space-xs);
+      font-family: var(--font-body);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      border: var(--rule-hair) solid var(--color-rule-ink);
+      color: var(--color-ink);
+      background: var(--color-paper);
+      white-space: nowrap;
+    }
+
+    .tag-flag {
+      background: var(--color-accent);
+      border-color: var(--color-accent);
+      color: var(--color-accent-ink);
+    }
+
+    .stat-strip {
+      margin: 0 0 var(--space-lg);
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      border-top: var(--rule-hair) solid var(--color-rule);
+      border-bottom: var(--rule-hair) solid var(--color-rule);
+    }
+
+    .stat-item {
+      padding-block: var(--space-md);
+      padding-inline: var(--space-md);
+      border-left: var(--rule-hair) solid var(--color-rule);
+      min-width: 0;
+    }
+
+    .stat-item:first-child {
+      border-left: 0;
+      padding-left: 0;
+    }
+
+    .stat-item:last-child {
+      padding-right: 0;
+    }
+
+    .stat-item dt {
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--color-muted);
+      margin-bottom: var(--space-2xs);
+    }
+
+    .stat-item dd {
+      margin: 0;
+      font-size: var(--text-md);
+      font-weight: 500;
+      color: var(--color-ink);
+    }
+
+    .chart-panel {
+      background: var(--color-paper-2);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-lg);
+      border-top: var(--rule-ink) solid var(--color-rule-ink);
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: var(--space-lg);
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: var(--space-md);
+      font-size: var(--text-sm);
+      color: var(--color-ink);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .swatch-bar {
+      display: inline-block;
+      width: 16px;
+      height: 10px;
+      background: var(--color-paper-3);
+      border: var(--rule-hair) solid var(--color-ink-2);
+    }
+
+    .swatch-line {
+      display: inline-block;
+      width: 3px;
+      height: 14px;
+      background: var(--color-accent);
+    }
+
+    .benford-svg {
+      width: 100%;
+      max-width: 600px;
+      height: auto;
+      display: block;
+    }
+
+    .chart-gridline {
+      stroke: var(--color-rule);
+      stroke-width: 1;
+    }
+
+    .chart-axis-line {
+      stroke: var(--color-rule-ink);
+      stroke-width: 1.5;
+    }
+
+    .chart-bar-obs {
+      fill: var(--color-paper-3);
+      stroke: var(--color-ink-2);
+      stroke-width: 0.75;
+    }
+
+    .chart-marker-exp {
+      stroke: var(--color-accent);
+      stroke-width: 2.5;
+    }
+
+    .chart-tick-label {
+      fill: var(--color-muted);
+      font-family: var(--font-outlier);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-digit-label {
+      fill: var(--color-ink);
+      font-family: var(--font-outlier);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-val-label {
+      fill: var(--color-ink-2);
+      font-family: var(--font-outlier);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-caption {
+      margin-top: var(--space-sm);
+      font-size: var(--text-sm);
+      color: var(--color-muted);
+    }
+
+    .colophon {
+      margin-top: var(--space-xl);
+      padding-block: var(--space-lg);
+      padding-inline: var(--space-lg);
+      background: var(--color-paper-2);
+      border-top: var(--rule-ink) solid var(--color-rule-ink);
+      margin-bottom: var(--space-2xl);
+    }
+
+    .colophon h2 {
+      font-size: var(--text-xl);
+      margin-bottom: var(--space-md);
+    }
+
+    .colophon-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      font-size: var(--text-sm);
+      color: var(--color-ink-2);
+    }
+
+    .colophon-grid p {
+      max-width: 62ch;
+    }
+
+    .colophon-ref {
+      font-family: var(--font-outlier);
+      color: var(--color-ink);
+    }
+
+    @media (max-width: 60rem) {
+      :root {
+        --gutter: 24px;
+      }
+
+      .masthead,
+      .schedule-head,
+      .colophon-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-lg);
+      }
+
+      .schedule-note {
+        justify-self: start;
+        text-align: left;
+      }
+
+      .summary-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .summary-cell:nth-child(odd) {
+        border-left: 0;
+        padding-left: 0;
+      }
+
+      .stat-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .stat-item {
+        border-left: 0;
+        padding-left: 0;
+      }
+    }
+
+    @media (max-width: 40rem) {
+      :root {
+        --gutter: 16px;
+      }
+
+      .summary-strip,
+      .stat-strip {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .summary-cell {
+        border-left: 0;
+        padding-inline: 0;
+        border-top: var(--rule-hair) solid var(--color-rule);
+      }
+
+      .summary-cell:first-child {
+        border-top: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media print {
+      .contents-bar {
+        display: none;
+      }
+
+      body {
+        background: var(--color-paper);
+        color: var(--color-ink);
+        font-size: var(--text-sm);
+      }
+
+      .shell {
+        max-width: none;
+        padding-inline: 0;
+      }
+
+      .schedule {
+        break-inside: auto;
+      }
+
+      .sub-schedule,
+      .chart-panel,
+      .colophon,
+      tr {
+        break-inside: avoid;
+      }
+
+      .page-break {
+        page-break-before: always;
+      }
+
+      tfoot td,
+      .row-highlight td,
+      .chart-panel,
+      .colophon,
+      .tag-flag {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="contents-bar">
+    <nav class="shell contents-nav" aria-label="Working paper schedules">
+      <span class="nav-brand">WP-GL-240 working paper</span>
+      <div class="nav-links">
+        <a href="#summary">Engagement summary</a>
+        <a href="#cash-flow">Cash flow bridge</a>
+        <a href="#benford">Benford analysis</a>
+        <a href="#exceptions">Exception schedules</a>
+        <a href="#basis">Basis of preparation</a>
+      </div>
+    </nav>
+  </div>
+
+  <main class="shell">
+    <header class="masthead">
+      <div>
+        <h1>General ledger journal entry testing working paper</h1>
+        <p class="masthead-lead">Substantive automated testing of manual and subledger journal entries, trial balance integrity, indirect operating cash flow reconciliation, and accrual quality diagnostics.</p>
+      </div>
+      <dl class="control-grid">
+        <dt>Working paper ref.</dt>
+        <dd class="ref">WP-GL-240</dd>
+        <dt>Framework</dt>
+        <dd>ISA 240, ISA 520, MFRS 107</dd>
+        <dt>Reporting currency</dt>
+        <dd>{{ config.currency }}</dd>
+        <dt>Financial periods</dt>
+        <dd>{{ summary.period_span }}</dd>
+        <dt>Prepared (UTC)</dt>
+        <dd class="ref">{{ generated_at }}</dd>
+      </dl>
+    </header>
+
+    <section id="summary" aria-label="Engagement summary">
+      <div class="summary-strip">
+        <div class="summary-cell">
+          <div class="summary-label">Journal vouchers tested</div>
+          <div class="summary-figure">{{ "{:,}".format(financials.total_je_count) }}</div>
+          <div class="summary-note">{{ "{:,}".format(financials.total_line_count) }} ledger posting lines</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-label">Trial balance control</div>
+          <div class="summary-figure">{% if financials.ledger_balanced %}Reconciled{% else %}Variance{% endif %}</div>
+          <div class="summary-note">Debits equal credits across all periods</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-label">Substantive exceptions</div>
+          <div class="summary-figure">{{ summary.total_exceptions }}</div>
+          <div class="summary-note">{{ summary.weekend_holiday_count }} calendar, {{ summary.round_sum_count }} round-sum, {{ summary.sod_count }} SoD, {{ summary.dup_vendor_count }} vendor</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-label">FY{{ latest_eq.fiscal_year }} Sloan accruals</div>
+          <div class="summary-figure">{{ latest_eq.sloan_accruals_ratio|pct_acct }}</div>
+          <div class="summary-note">Cash conversion {{ latest_eq.ocf_to_net_income|ratio_acct }}, {{ latest_eq.risk_label }}</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cash-flow" class="schedule">
+      <div class="schedule-head">
+        <h2>Schedule A. Statement of comprehensive income and indirect cash flow reconciliation</h2>
+        <p class="schedule-note">Prepared from rolled-up general ledger balances in accordance with MFRS 107. All monetary figures are stated in {{ config.currency }}; outflows and deficits appear in parentheses.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Line item</th>
+              {% for row in schedule_rows %}
+              <th class="num">Year {{ row.fiscal_year }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Revenue from contracts with customers</td>
+              {% for row in schedule_rows %}
+              <td class="num">{{ row.revenue|acct }}</td>
+              {% endfor %}
+            </tr>
+            <tr>
+              <td>Cost of sales</td>
+              {% for row in schedule_rows %}
+              <td class="num">{{ (-row.cogs)|acct }}</td>
+              {% endfor %}
+            </tr>
+            <tr class="row-subtotal">
+              <td>Gross profit</td>
+              {% for row in schedule_rows %}
+              <td class="num">{{ row.gross_profit|acct }}</td>
+              {% endfor %}
+            </tr>
+            <tr>
+              <td>Operating expenses (excluding depreciation)</td>
+              {% for row in schedule_rows %}
+              <td class="num">{{ (-row.operating_expenses)|acct }}</td>
+              {% endfor %}
+            </tr>
+            <tr>
+              <td>Depreciation of property, plant and equipment</td>
+              {% for row in schedule_rows %}
+              <td class="num">{{ (-row.depreciation)|acct }}</td>
+              {% endfor %}
+            </tr>
+            <tr>
+              <td>Income tax expense</td>
+              {% for row in schedule_rows %}
+              <td class="num">{{ (-row.tax_expense)|acct }}</td>
+              {% endfor %}
+            </tr>
+            <tr class="row-subtotal">
+              <td>Profit for the financial year</td>
+              {% for row in schedule_rows %}
+              <td class="num">{{ row.net_income|acct }}</td>
+              {% endfor %}
+            </tr>
+            <tr class="row-group-head">
+              <td colspan="{{ 1 + schedule_rows|length }}">Reconciliation to operating cash flow (indirect method)</td>
+            </tr>
+            <tr>
+              <td>Add: Depreciation of property, plant and equipment</td>
+              {% for row in schedule_rows %}
+              <td class="num">{{ row.depreciation|acct }}</td>
+              {% endfor %}
+            </tr>
+            <tr>
+              <td>Movement in trade receivables</td>
+              {% for row in schedule_rows %}
+              <td class="num">{{ (-row.delta_receivables)|acct }}</td>
+              {% endfor %}
+            </tr>
+            <tr>
+              <td>Movement in inventories</td>
+              {% for row in schedule_rows %}
+              <td class="num">{{ (-row.delta_inventory)|acct }}</td>
+              {% endfor %}
+            </tr>
+            <tr>
+              <td>Movement in trade payables</td>
+              {% for row in schedule_rows %}
+              <td class="num">{{ row.delta_payables|acct }}</td>
+              {% endfor %}
+            </tr>
+            <tr>
+              <td>Movement in accrued liabilities</td>
+              {% for row in schedule_rows %}
+              <td class="num">{{ row.delta_accrued_expenses|acct }}</td>
+              {% endfor %}
+            </tr>
+            <tr>
+              <td>Movement in current tax liabilities</td>
+              {% for row in schedule_rows %}
+              <td class="num">{{ row.delta_tax_payable|acct }}</td>
+              {% endfor %}
+            </tr>
+            <tr class="row-highlight">
+              <td>Net cash generated from (used in) operating activities</td>
+              {% for row in schedule_rows %}
+              <td class="num">{{ row.operating_cash_flow|acct }}</td>
+              {% endfor %}
+            </tr>
+            <tr>
+              <td>Total accruals (Profit less operating cash flow)</td>
+              {% for row in schedule_rows %}
+              <td class="num">{{ row.cash_conversion_gap|acct }}</td>
+              {% endfor %}
+            </tr>
+            <tr>
+              <td>Cash conversion ratio (Operating cash flow to profit)</td>
+              {% for row in schedule_rows %}
+              <td class="num">{{ row.ocf_to_net_income|ratio_acct }}</td>
+              {% endfor %}
+            </tr>
+            <tr>
+              <td>Sloan accruals ratio (Total accruals to average total assets)</td>
+              {% for row in schedule_rows %}
+              <td class="num">{{ row.sloan_accruals_ratio|pct_acct }}</td>
+              {% endfor %}
+            </tr>
+            <tr>
+              <td>Earnings quality assessment</td>
+              {% for row in schedule_rows %}
+              <td class="num">
+                <span class="tag {% if row.risk_tier == 'HIGH' %}tag-flag{% endif %}">{{ row.risk_label }}</span>
+              </td>
+              {% endfor %}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sub-schedule">
+        <div class="sub-schedule-head">
+          <h3>Statement of financial position control tie-out</h3>
+          <span class="sub-schedule-note">Confirms assets equal liabilities plus equity before and after current-year profit roll-forward.</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Balance sheet caption</th>
+                {% for row in bs_rows %}
+                <th class="num">{{ row.period_label }}</th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Total assets</td>
+                {% for row in bs_rows %}
+                <td class="num">{{ row.total_assets|acct }}</td>
+                {% endfor %}
+              </tr>
+              <tr>
+                <td>Total liabilities</td>
+                {% for row in bs_rows %}
+                <td class="num">{{ row.total_liabilities|acct }}</td>
+                {% endfor %}
+              </tr>
+              <tr>
+                <td>Total equity (including retained profit)</td>
+                {% for row in bs_rows %}
+                <td class="num">{{ row.total_equity|acct }}</td>
+                {% endfor %}
+              </tr>
+              <tr class="row-subtotal">
+                <td>Unreconciled variance</td>
+                {% for row in bs_rows %}
+                <td class="num">{{ row.balance_diff|acct }}</td>
+                {% endfor %}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="benford" class="schedule">
+      <div class="schedule-head">
+        <h2>Schedule B. Benford’s Law first-digit analytical procedure</h2>
+        <p class="schedule-note">Analytical procedure under ISA 520 applied to non-opening ledger postings of {{ config.currency }} {{ config.benford_min_amount|acct }} and above.</p>
+      </div>
+
+      <dl class="stat-strip">
+        <div class="stat-item">
+          <dt>Eligible postings</dt>
+          <dd class="num">{{ "{:,}".format(benford.sample_size) }}</dd>
+        </div>
+        <div class="stat-item">
+          <dt>Pearson chi-square</dt>
+          <dd class="num">{{ "%.2f"|format(benford.chi_square) }}</dd>
+        </div>
+        <div class="stat-item">
+          <dt>p-value</dt>
+          <dd class="num">{{ "%.4g"|format(benford.p_value) }}</dd>
+        </div>
+        <div class="stat-item">
+          <dt>Nigrini MAD</dt>
+          <dd class="num">{{ "%.5f"|format(benford.mad) }}</dd>
+        </div>
+        <div class="stat-item">
+          <dt>Conformity rating</dt>
+          <dd>
+            <span class="tag {% if benford.conformity_band == 'NONCONFORMITY' %}tag-flag{% endif %}">{{ summary.benford_conformity_label }}</span>
+          </dd>
+        </div>
+      </dl>
+
+      <div class="chart-panel">
+        <div class="chart-legend">
+          <span class="legend-item"><span class="swatch-bar" aria-hidden="true"></span>Observed first-digit share</span>
+          <span class="legend-item"><span class="swatch-line" aria-hidden="true"></span>Benford theoretical share</span>
+        </div>
+        <svg class="benford-svg" viewBox="0 0 600 286" role="img" aria-label="Horizontal bar chart comparing observed first-digit shares against Benford theoretical distribution for digits 1 to 9">
+          {% for tick in summary.benford_ticks %}
+          <line class="chart-gridline" x1="{{ 48 + tick.x }}" y1="12" x2="{{ 48 + tick.x }}" y2="252" />
+          <text class="chart-tick-label" x="{{ 48 + tick.x }}" y="272" text-anchor="middle">{{ tick.pct }}%</text>
+          {% endfor %}
+          <line class="chart-axis-line" x1="48" y1="12" x2="48" y2="252" />
+          {% for row in benford_rows %}
+          {% set y_top = 20 + loop.index0 * 26 %}
+          <text class="chart-digit-label" x="34" y="{{ y_top + 13 }}" text-anchor="end">{{ row.leading_digit }}</text>
+          <rect class="chart-bar-obs" x="48" y="{{ y_top }}" width="{{ row.bar_width_px }}" height="16" />
+          <line class="chart-marker-exp" x1="{{ 48 + row.exp_marker_x }}" y1="{{ y_top - 3 }}" x2="{{ 48 + row.exp_marker_x }}" y2="{{ y_top + 19 }}" />
+          <text class="chart-val-label" x="{{ 56 + row.bar_width_px }}" y="{{ y_top + 12 }}">{{ "%.1f%%"|format(row.observed_pct * 100) }}</text>
+          {% endfor %}
+        </svg>
+        <p class="chart-caption">Axis begins at 0%. Vertical indigo markers indicate theoretical Benford frequencies (<span class="ref">log10(1 + 1/d)</span>). Spikes at digit 4 reflect split supplier invoices posted immediately below approval thresholds.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Leading digit</th>
+              <th class="num">Observed postings</th>
+              <th class="num">Expected postings</th>
+              <th class="num">Observed share</th>
+              <th class="num">Benford share</th>
+              <th class="num">Variance</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in benford_rows %}
+            <tr>
+              <td class="ref">{{ row.leading_digit }}</td>
+              <td class="num">{{ "{:,}".format(row.observed_count) }}</td>
+              <td class="num">{{ row.expected_count|acct(1) }}</td>
+              <td class="num">{{ row.observed_pct|pct_acct }}</td>
+              <td class="num">{{ row.expected_pct|pct_acct }}</td>
+              <td class="num">{{ row.diff_pct|pct_acct }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="exceptions" class="schedule page-break">
+      <div class="schedule-head">
+        <h2>Schedule C. Substantive journal entry and vendor masterfile exceptions</h2>
+        <p class="schedule-note">Population-wide automated procedures performed under ISA 240.32(a) to identify entries exhibiting management override or masterfile duplication indicators.</p>
+      </div>
+
+      <div class="sub-schedule">
+        <div class="sub-schedule-head">
+          <h3>Schedule C1. Manual journal entries posted on non-business days</h3>
+          <span class="sub-schedule-note">{{ summary.weekend_holiday_count }} vouchers flagged across weekends and fixed Malaysian public holidays.</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Voucher ref.</th>
+                <th>Posting date</th>
+                <th>Exception basis</th>
+                <th>Narration</th>
+                <th>Preparer / approver</th>
+                <th class="num">Debit value ({{ config.currency }})</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in weekend_holiday_rows %}
+              <tr>
+                <td class="ref">{{ row.je_id }}</td>
+                <td class="ref">{{ row.posting_date_str }}</td>
+                <td><span class="tag">{{ row.flag_reason_label }}</span></td>
+                <td>{{ row.description }}</td>
+                <td class="ref">{{ row.preparer_id }} / {{ row.approver_id }}</td>
+                <td class="num">{{ row.je_amount|acct }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="5">Total flagged debit exposure ({{ summary.weekend_holiday_count }} vouchers)</td>
+                <td class="num">{{ summary.weekend_holiday_exposure|acct }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="sub-schedule">
+        <div class="sub-schedule-head">
+          <h3>Schedule C2. Material round-sum manual journal entries</h3>
+          <span class="sub-schedule-note">Manual entries of at least {{ config.currency }} {{ config.round_sum_min_amount|acct(0) }} posted in exact multiples of {{ config.round_sum_multiple|acct(0) }}.</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Voucher ref.</th>
+                <th>Posting date</th>
+                <th>Narration</th>
+                <th>Preparer / approver</th>
+                <th class="num">Debit value ({{ config.currency }})</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in round_sum_rows %}
+              <tr>
+                <td class="ref">{{ row.je_id }}</td>
+                <td class="ref">{{ row.posting_date_str }}</td>
+                <td>{{ row.description }}</td>
+                <td class="ref">{{ row.preparer_id }} / {{ row.approver_id }}</td>
+                <td class="num">{{ row.je_amount|acct }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="4">Total flagged debit exposure ({{ summary.round_sum_count }} vouchers)</td>
+                <td class="num">{{ summary.round_sum_exposure|acct }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="sub-schedule">
+        <div class="sub-schedule-head">
+          <h3>Schedule C3. Segregation of duties control deficiencies</h3>
+          <span class="sub-schedule-note">{{ summary.sod_count }} entries involving self-approval or approval by a non-authorising role.</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Voucher ref.</th>
+                <th>Posting date</th>
+                <th>Control deficiency</th>
+                <th>Narration</th>
+                <th>Preparer (role)</th>
+                <th>Approver (role)</th>
+                <th class="num">Debit value ({{ config.currency }})</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in sod_rows %}
+              <tr>
+                <td class="ref">{{ row.je_id }}</td>
+                <td class="ref">{{ row.posting_date_str }}</td>
+                <td><span class="tag tag-flag">{{ row.conflict_type_label }}</span></td>
+                <td>{{ row.description }}</td>
+                <td>{{ row.preparer_id }} ({{ row.preparer_role_label }})</td>
+                <td>{{ row.approver_id }} ({{ row.approver_role_label }})</td>
+                <td class="num">{{ row.je_amount|acct }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="6">Total flagged debit exposure ({{ summary.sod_count }} vouchers)</td>
+                <td class="num">{{ summary.sod_exposure|acct }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="sub-schedule">
+        <div class="sub-schedule-head">
+          <h3>Schedule C4. Vendor masterfile duplicate and shared-bank exceptions</h3>
+          <span class="sub-schedule-note">Flagged at Jaro-Winkler similarity of {{ "%.2f"|format(config.vendor_similarity_threshold) }} or above, or identical hashed bank account identifier.</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Vendor A</th>
+                <th>Vendor B</th>
+                <th>Exception indicator</th>
+                <th class="num">Similarity</th>
+                <th class="num">Aggregate AP spend ({{ config.currency }})</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in dup_vendor_rows %}
+              <tr>
+                <td><span class="ref">{{ row.vendor_id_a }}</span>, {{ row.vendor_name_a }}</td>
+                <td><span class="ref">{{ row.vendor_id_b }}</span>, {{ row.vendor_name_b }}</td>
+                <td><span class="tag">{{ row.match_type_label }}</span></td>
+                <td class="num">{{ "%.4f"|format(row.name_similarity) }}</td>
+                <td class="num">{{ row.combined_spend|acct }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="4">Total aggregate AP spend across flagged pairs ({{ summary.dup_vendor_count }} pairs)</td>
+                <td class="num">{{ summary.dup_vendor_exposure|acct }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer id="basis" class="colophon">
+      <h2>Basis of preparation, scope limitations, and non-advisory notice</h2>
+      <div class="colophon-grid">
+        <p>All journal vouchers, supplier masterfiles, user authority roles, and financial statements presented in this working paper are synthetic sample data generated in {{ config.currency }} using deterministic seed <span class="colophon-ref">{{ config.seed }}</span> (engine version <span class="colophon-ref">{{ version }}</span>). Non-business day screening covers weekends and major fixed Malaysian national holidays for FY2025 to FY2026.</p>
+        <p>Full machine-readable working paper extracts are exported alongside this document under <span class="colophon-ref">exceptions/*.csv</span> and <span class="colophon-ref">exceptions/*.parquet</span>. This output is prepared strictly for educational and analytical portfolio demonstration and does not constitute statutory audit assurance, forensic certification, tax advice, or investment advice.</p>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
