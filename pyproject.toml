@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "forensic-gl-lab"
-version = "1.0.0"
+version = "1.1.0"
 description = "DuckDB-backed General Ledger Forensic Testing (JET) and Earnings Quality Lab"
 readme = "README.md"
 requires-python = ">=3.11"

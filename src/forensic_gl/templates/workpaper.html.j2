@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Statutory audit working paper covering general ledger journal entry testing under ISA 240, Benford analytical procedures under ISA 520, and MFRS 107 indirect cash flow reconciliation.">
+  <meta name="description" content="Statutory audit working paper covering general ledger journal entry testing under ISA 240, Benford analytical procedures under ISA 520, ISA 320 materiality thresholds, Beneish M-Score screening, and MFRS 107 indirect cash flow reconciliation.">
   <title>General ledger journal entry testing working paper (WP-GL-240)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Hanken+Grotesk:wght@400;500&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
   <style>
     /* Hallmark · shape: app screen · genre: editorial · theme: Loom (deal 3/3, seed statutory-audit-working-paper-a254·6030c8f9·2026-12-19·r0) · redesign: full
-     * nav: document contents bar · signature: ruled MFRS 107 cash flow bridge and ISA 240 exception schedules · states: full · loom: ecru
+     * nav: document contents bar · signature: ruled MFRS 107 cash flow bridge, Beneish M-Score screen, and ISA 240 exception schedules · states: full · loom: ecru
      * axes: light/roman-serif/cool · posture: committed · contrast: pass · data: sample · v2.0.0 */
-    /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · replaced AI KPI cards, eyebrows, tracked caps, and middle-dot strings with ruled audit schedules */
+    /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · added ISA 320 materiality strip, Beneish M-Score schedule, and empty-state rows using the same ruled Loom system */
 
     :root {
       color-scheme: light;
@@ -209,7 +209,7 @@
     .masthead {
       padding-block: var(--space-xl) var(--space-lg);
       display: grid;
-      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
       gap: var(--space-xl);
       align-items: end;
     }
@@ -225,7 +225,7 @@
       margin: 0;
       border-top: var(--rule-ink) solid var(--color-rule-ink);
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
     }
 
     .control-grid dt,
@@ -394,6 +394,11 @@
       color: var(--color-ink);
     }
 
+    .empty-row {
+      color: var(--color-muted);
+      padding-block: var(--space-md);
+    }
+
     .row-subtotal td {
       font-weight: 500;
       color: var(--color-ink);
@@ -439,6 +444,10 @@
       grid-template-columns: repeat(5, minmax(0, 1fr));
       border-top: var(--rule-hair) solid var(--color-rule);
       border-bottom: var(--rule-hair) solid var(--color-rule);
+    }
+
+    .stat-strip-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
     .stat-item {
@@ -612,19 +621,13 @@
         text-align: left;
       }
 
-      .summary-strip {
+      .summary-strip,
+      .stat-strip,
+      .stat-strip-4 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
-      .summary-cell:nth-child(odd) {
-        border-left: 0;
-        padding-left: 0;
-      }
-
-      .stat-strip {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
+      .summary-cell:nth-child(odd),
       .stat-item {
         border-left: 0;
         padding-left: 0;
@@ -637,7 +640,8 @@
       }
 
       .summary-strip,
-      .stat-strip {
+      .stat-strip,
+      .stat-strip-4 {
         grid-template-columns: minmax(0, 1fr);
       }
 
@@ -721,13 +725,15 @@
     <header class="masthead">
       <div>
         <h1>General ledger journal entry testing working paper</h1>
-        <p class="masthead-lead">Substantive automated testing of manual and subledger journal entries, trial balance integrity, indirect operating cash flow reconciliation, and accrual quality diagnostics.</p>
+        <p class="masthead-lead">Substantive automated testing of manual and subledger journal entries, trial balance integrity, ISA 320 materiality tiering, Beneish M-Score screening, and indirect operating cash flow reconciliation.</p>
       </div>
       <dl class="control-grid">
         <dt>Working paper ref.</dt>
         <dd class="ref">WP-GL-240</dd>
+        <dt>Engagement case</dt>
+        <dd>{{ summary.case_display_label }}</dd>
         <dt>Framework</dt>
-        <dd>ISA 240, ISA 520, MFRS 107</dd>
+        <dd>ISA 240, 320, 520, MFRS 107</dd>
         <dt>Reporting currency</dt>
         <dd>{{ config.currency }}</dd>
         <dt>Financial periods</dt>
@@ -755,7 +761,7 @@
           <div class="summary-note">{{ summary.weekend_holiday_count }} calendar, {{ summary.round_sum_count }} round-sum, {{ summary.sod_count }} SoD, {{ summary.dup_vendor_count }} vendor</div>
         </div>
         <div class="summary-cell">
-          <div class="summary-label">FY{{ latest_eq.fiscal_year }} Sloan accruals</div>
+          <div class="summary-label">Year {{ latest_eq.fiscal_year }} Sloan accruals</div>
           <div class="summary-figure">{{ latest_eq.sloan_accruals_ratio|pct_acct }}</div>
           <div class="summary-note">Cash conversion {{ latest_eq.ocf_to_net_income|ratio_acct }}, {{ latest_eq.risk_label }}</div>
         </div>
@@ -767,6 +773,25 @@
         <h2>Schedule A. Statement of comprehensive income and indirect cash flow reconciliation</h2>
         <p class="schedule-note">Prepared from rolled-up general ledger balances in accordance with MFRS 107. All monetary figures are stated in {{ config.currency }}; outflows and deficits appear in parentheses.</p>
       </div>
+
+      <dl class="stat-strip stat-strip-4" aria-label="ISA 320 materiality thresholds">
+        <div class="stat-item">
+          <dt>ISA 320 benchmark (Year {{ materiality.fiscal_year }})</dt>
+          <dd>{{ materiality.benchmark_name }} (<span class="num">{{ materiality.benchmark_amount|acct }}</span>)</dd>
+        </div>
+        <div class="stat-item">
+          <dt>Overall materiality</dt>
+          <dd class="num">{{ config.currency }} {{ materiality.overall_materiality|acct }}</dd>
+        </div>
+        <div class="stat-item">
+          <dt>Performance materiality (75%)</dt>
+          <dd class="num">{{ config.currency }} {{ materiality.performance_materiality|acct }}</dd>
+        </div>
+        <div class="stat-item">
+          <dt>Clearly trivial threshold (5%)</dt>
+          <dd class="num">{{ config.currency }} {{ materiality.clearly_trivial|acct }}</dd>
+        </div>
+      </dl>
 
       <div class="table-wrap">
         <table>
@@ -896,6 +921,53 @@
         </table>
       </div>
 
+      {% if beneish_rows %}
+      <div class="sub-schedule">
+        <div class="sub-schedule-head">
+          <h3>Schedule A2. Beneish M-Score earnings manipulation screen</h3>
+          <span class="sub-schedule-note">Eight-factor probit model computed from rolled-up statements. Scores above (1.78) flag heightened manipulation risk.</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Period</th>
+                <th class="num">Dsri</th>
+                <th class="num">Gmi</th>
+                <th class="num">Aqi</th>
+                <th class="num">Sgi</th>
+                <th class="num">Depi</th>
+                <th class="num">Sgai</th>
+                <th class="num">Lvgi</th>
+                <th class="num">Tata</th>
+                <th class="num">M-Score</th>
+                <th>Screening verdict</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in beneish_rows %}
+              <tr>
+                <td class="ref">Year {{ row.fiscal_year }}</td>
+                <td class="num">{{ "%.4f"|format(row.dsri) }}</td>
+                <td class="num">{{ "%.4f"|format(row.gmi) }}</td>
+                <td class="num">{{ "%.4f"|format(row.aqi) }}</td>
+                <td class="num">{{ "%.4f"|format(row.sgi) }}</td>
+                <td class="num">{{ "%.4f"|format(row.depi) }}</td>
+                <td class="num">{{ "%.4f"|format(row.sgai) }}</td>
+                <td class="num">{{ "%.4f"|format(row.lvgi) }}</td>
+                <td class="num">{{ row.tata|acct(4) }}</td>
+                <td class="num">{{ row.m_score|acct(3) }}</td>
+                <td>
+                  <span class="tag {% if row.beneish_risk_tier == 'HIGH' %}tag-flag{% endif %}">{{ row.risk_label }}</span>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endif %}
+
       <div class="sub-schedule">
         <div class="sub-schedule-head">
           <h3>Statement of financial position control tie-out</h3>
@@ -992,7 +1064,7 @@
           <text class="chart-val-label" x="{{ 56 + row.bar_width_px }}" y="{{ y_top + 12 }}">{{ "%.1f%%"|format(row.observed_pct * 100) }}</text>
           {% endfor %}
         </svg>
-        <p class="chart-caption">Axis begins at 0%. Vertical indigo markers indicate theoretical Benford frequencies (<span class="ref">log10(1 + 1/d)</span>). Spikes at digit 4 reflect split supplier invoices posted immediately below approval thresholds.</p>
+        <p class="chart-caption">Axis begins at 0%. Vertical indigo markers indicate theoretical Benford frequencies (<span class="ref">log10(1 + 1/d)</span>). Unusual spikes at digit 4 indicate split supplier invoices posted immediately below approval limits.</p>
       </div>
 
       <div class="table-wrap">
@@ -1026,7 +1098,7 @@
     <section id="exceptions" class="schedule page-break">
       <div class="schedule-head">
         <h2>Schedule C. Substantive journal entry and vendor masterfile exceptions</h2>
-        <p class="schedule-note">Population-wide automated procedures performed under ISA 240.32(a) to identify entries exhibiting management override or masterfile duplication indicators.</p>
+        <p class="schedule-note">Population-wide automated procedures performed under ISA 240.32(a), ordered by ISA 320 materiality tier and debit exposure descending.</p>
       </div>
 
       <div class="sub-schedule">
@@ -1041,26 +1113,34 @@
                 <th>Voucher ref.</th>
                 <th>Posting date</th>
                 <th>Exception basis</th>
+                <th>Materiality</th>
                 <th>Narration</th>
                 <th>Preparer / approver</th>
                 <th class="num">Debit value ({{ config.currency }})</th>
               </tr>
             </thead>
             <tbody>
+              {% if weekend_holiday_rows %}
               {% for row in weekend_holiday_rows %}
               <tr>
                 <td class="ref">{{ row.je_id }}</td>
                 <td class="ref">{{ row.posting_date_str }}</td>
                 <td><span class="tag">{{ row.flag_reason_label }}</span></td>
+                <td><span class="tag {% if row.materiality_tier == 'ABOVE_PM' %}tag-flag{% endif %}">{{ row.materiality_label }}</span></td>
                 <td>{{ row.description }}</td>
                 <td class="ref">{{ row.preparer_id }} / {{ row.approver_id }}</td>
                 <td class="num">{{ row.je_amount|acct }}</td>
               </tr>
               {% endfor %}
+              {% else %}
+              <tr>
+                <td colspan="7" class="empty-row">No exceptions identified under this procedure.</td>
+              </tr>
+              {% endif %}
             </tbody>
             <tfoot>
               <tr>
-                <td colspan="5">Total flagged debit exposure ({{ summary.weekend_holiday_count }} vouchers)</td>
+                <td colspan="6">Total flagged debit exposure ({{ summary.weekend_holiday_count }} vouchers)</td>
                 <td class="num">{{ summary.weekend_holiday_exposure|acct }}</td>
               </tr>
             </tfoot>
@@ -1079,25 +1159,33 @@
               <tr>
                 <th>Voucher ref.</th>
                 <th>Posting date</th>
+                <th>Materiality</th>
                 <th>Narration</th>
                 <th>Preparer / approver</th>
                 <th class="num">Debit value ({{ config.currency }})</th>
               </tr>
             </thead>
             <tbody>
+              {% if round_sum_rows %}
               {% for row in round_sum_rows %}
               <tr>
                 <td class="ref">{{ row.je_id }}</td>
                 <td class="ref">{{ row.posting_date_str }}</td>
+                <td><span class="tag {% if row.materiality_tier == 'ABOVE_PM' %}tag-flag{% endif %}">{{ row.materiality_label }}</span></td>
                 <td>{{ row.description }}</td>
                 <td class="ref">{{ row.preparer_id }} / {{ row.approver_id }}</td>
                 <td class="num">{{ row.je_amount|acct }}</td>
               </tr>
               {% endfor %}
+              {% else %}
+              <tr>
+                <td colspan="6" class="empty-row">No exceptions identified under this procedure.</td>
+              </tr>
+              {% endif %}
             </tbody>
             <tfoot>
               <tr>
-                <td colspan="4">Total flagged debit exposure ({{ summary.round_sum_count }} vouchers)</td>
+                <td colspan="5">Total flagged debit exposure ({{ summary.round_sum_count }} vouchers)</td>
                 <td class="num">{{ summary.round_sum_exposure|acct }}</td>
               </tr>
             </tfoot>
@@ -1117,6 +1205,7 @@
                 <th>Voucher ref.</th>
                 <th>Posting date</th>
                 <th>Control deficiency</th>
+                <th>Materiality</th>
                 <th>Narration</th>
                 <th>Preparer (role)</th>
                 <th>Approver (role)</th>
@@ -1124,21 +1213,28 @@
               </tr>
             </thead>
             <tbody>
+              {% if sod_rows %}
               {% for row in sod_rows %}
               <tr>
                 <td class="ref">{{ row.je_id }}</td>
                 <td class="ref">{{ row.posting_date_str }}</td>
                 <td><span class="tag tag-flag">{{ row.conflict_type_label }}</span></td>
+                <td><span class="tag {% if row.materiality_tier == 'ABOVE_PM' %}tag-flag{% endif %}">{{ row.materiality_label }}</span></td>
                 <td>{{ row.description }}</td>
                 <td>{{ row.preparer_id }} ({{ row.preparer_role_label }})</td>
                 <td>{{ row.approver_id }} ({{ row.approver_role_label }})</td>
                 <td class="num">{{ row.je_amount|acct }}</td>
               </tr>
               {% endfor %}
+              {% else %}
+              <tr>
+                <td colspan="8" class="empty-row">No exceptions identified under this procedure.</td>
+              </tr>
+              {% endif %}
             </tbody>
             <tfoot>
               <tr>
-                <td colspan="6">Total flagged debit exposure ({{ summary.sod_count }} vouchers)</td>
+                <td colspan="7">Total flagged debit exposure ({{ summary.sod_count }} vouchers)</td>
                 <td class="num">{{ summary.sod_exposure|acct }}</td>
               </tr>
             </tfoot>
@@ -1158,24 +1254,32 @@
                 <th>Vendor A</th>
                 <th>Vendor B</th>
                 <th>Exception indicator</th>
+                <th>Materiality</th>
                 <th class="num">Similarity</th>
                 <th class="num">Aggregate AP spend ({{ config.currency }})</th>
               </tr>
             </thead>
             <tbody>
+              {% if dup_vendor_rows %}
               {% for row in dup_vendor_rows %}
               <tr>
                 <td><span class="ref">{{ row.vendor_id_a }}</span>, {{ row.vendor_name_a }}</td>
                 <td><span class="ref">{{ row.vendor_id_b }}</span>, {{ row.vendor_name_b }}</td>
                 <td><span class="tag">{{ row.match_type_label }}</span></td>
+                <td><span class="tag {% if row.materiality_tier == 'ABOVE_PM' %}tag-flag{% endif %}">{{ row.materiality_label }}</span></td>
                 <td class="num">{{ "%.4f"|format(row.name_similarity) }}</td>
                 <td class="num">{{ row.combined_spend|acct }}</td>
               </tr>
               {% endfor %}
+              {% else %}
+              <tr>
+                <td colspan="6" class="empty-row">No exceptions identified under this procedure.</td>
+              </tr>
+              {% endif %}
             </tbody>
             <tfoot>
               <tr>
-                <td colspan="4">Total aggregate AP spend across flagged pairs ({{ summary.dup_vendor_count }} pairs)</td>
+                <td colspan="5">Total aggregate AP spend across flagged pairs ({{ summary.dup_vendor_count }} pairs)</td>
                 <td class="num">{{ summary.dup_vendor_exposure|acct }}</td>
               </tr>
             </tfoot>
@@ -1188,7 +1292,7 @@
       <h2>Basis of preparation, scope limitations, and non-advisory notice</h2>
       <div class="colophon-grid">
         <p>All journal vouchers, supplier masterfiles, user authority roles, and financial statements presented in this working paper are synthetic sample data generated in {{ config.currency }} using deterministic seed <span class="colophon-ref">{{ config.seed }}</span> (engine version <span class="colophon-ref">{{ version }}</span>). Non-business day screening covers weekends and major fixed Malaysian national holidays for FY2025 to FY2026.</p>
-        <p>Full machine-readable working paper extracts are exported alongside this document under <span class="colophon-ref">exceptions/*.csv</span> and <span class="colophon-ref">exceptions/*.parquet</span>. This output is prepared strictly for educational and analytical portfolio demonstration and does not constitute statutory audit assurance, forensic certification, tax advice, or investment advice.</p>
+        <p>Full machine-readable working paper extracts are exported alongside this document under <span class="colophon-ref">exceptions/*.csv</span>, <span class="colophon-ref">exceptions/*.parquet</span>, and <span class="colophon-ref">audit_lab.duckdb</span>. This output is prepared strictly for educational and analytical portfolio demonstration and does not constitute statutory audit assurance, forensic certification, tax advice, or investment advice.</p>
       </div>
     </footer>
   </main>

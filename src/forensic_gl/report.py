@@ -44,6 +44,26 @@ RISK_LABELS: dict[str, str] = {
     "HIGH": "High risk",
 }
 
+BENEISH_LABELS: dict[str, str] = {
+    "LOW": "Unlikely manipulator",
+    "ELEVATED": "Borderline",
+    "HIGH": "Likely manipulator",
+}
+
+MATERIALITY_LABELS: dict[str, str] = {
+    "ABOVE_PM": "Above perf. mat.",
+    "MONITOR": "Monitor",
+    "TRIVIAL": "Clearly trivial",
+}
+
+SCENARIO_LABELS: dict[str, str] = {
+    "channel-stuffing": "Channel stuffing",
+    "clean": "Clean baseline",
+    "vendor-kickback": "Vendor kickback",
+    "capex-manipulation": "Capitalisation manipulation",
+    "blind": "Blind examination",
+}
+
 ROLE_LABELS: dict[str, str] = {
     "PREPARER": "Preparer",
     "APPROVER": "Approver",
@@ -83,8 +103,10 @@ def _fmt_ratio_acct(value: float, decimals: int = 2) -> str:
 
 def _format_date_col(df: pd.DataFrame) -> pd.DataFrame:
     out = df.copy()
-    if "posting_date" in out.columns:
+    if "posting_date" in out.columns and not out.empty:
         out["posting_date_str"] = pd.to_datetime(out["posting_date"]).dt.strftime("%Y-%m-%d")
+    elif "posting_date" in out.columns:
+        out["posting_date_str"] = pd.Series(dtype="str")
     return out
 
 
@@ -122,13 +144,22 @@ def _build_financial_schedule_rows(
     bs_rows = financials.balance_sheet.sort_values("fiscal_year").to_dict(orient="records")
     for row in bs_rows:
         fy = int(row["fiscal_year"])
-        row["period_label"] = f"Opening ({fy})" if fy == int(bs_rows[0]["fiscal_year"]) else f"Year {fy}"
+        row["period_label"] = (
+            f"Opening ({fy})" if fy == int(bs_rows[0]["fiscal_year"]) else f"Year {fy}"
+        )
     return merged.to_dict(orient="records"), bs_rows
+
+
+def _prepare_beneish_rows(df: pd.DataFrame) -> list[dict[str, object]]:
+    if df.empty:
+        return []
+    out = df.copy()
+    out["risk_label"] = out["beneish_risk_tier"].apply(lambda v: _map_label(v, BENEISH_LABELS))
+    return out.to_dict(orient="records")
 
 
 def _prepare_benford_rows(benford_df: pd.DataFrame) -> list[dict[str, object]]:
     rows = benford_df.to_dict(orient="records")
-    # Horizontal SVG chart scale: max bar percentage maps cleanly across plot width.
     max_pct = max(
         float(benford_df["observed_pct"].max()),
         float(benford_df["expected_pct"].max()),
@@ -145,11 +176,26 @@ def _prepare_benford_rows(benford_df: pd.DataFrame) -> list[dict[str, object]]:
     return rows
 
 
+def _attach_mat_label(df: pd.DataFrame) -> pd.DataFrame:
+    out = df.copy()
+    if "materiality_tier" in out.columns and not out.empty:
+        out["materiality_label"] = out["materiality_tier"].apply(
+            lambda v: _map_label(v, MATERIALITY_LABELS)
+        )
+    else:
+        out["materiality_label"] = pd.Series(dtype="str")
+        if "materiality_tier" not in out.columns:
+            out["materiality_tier"] = pd.Series(dtype="str")
+    return out
+
+
 def export_workpaper(
     output_dir: Path,
     financials: FinancialResults,
     jet: JETResults,
     config: AuditConfig | None = None,
+    *,
+    manifest: dict[str, object] | None = None,
 ) -> dict[str, Path]:
     """Export Loom-styled HTML working paper plus CSV and Parquet exception tables."""
     cfg = config or AuditConfig()
@@ -162,6 +208,7 @@ def export_workpaper(
         "income_statement": financials.income_statement,
         "balance_sheet": financials.balance_sheet,
         "earnings_quality": financials.earnings_quality,
+        "beneish_m_score": financials.beneish_m_score,
         "benford_digits": jet.benford.digits_df,
         "weekend_holiday": jet.weekend_holiday,
         "round_sum": jet.round_sum,
@@ -180,41 +227,71 @@ def export_workpaper(
 
     schedule_rows, bs_rows = _build_financial_schedule_rows(financials)
     latest_eq = schedule_rows[-1]
+    beneish_rows = _prepare_beneish_rows(financials.beneish_m_score)
     period_span = f"FY{int(schedule_rows[0]['fiscal_year'])} to FY{int(latest_eq['fiscal_year'])}"
 
-    wk_df = _format_date_col(jet.weekend_holiday)
-    wk_df["flag_reason_label"] = wk_df["flag_reason"].apply(lambda v: _map_label(v, WEEKEND_LABELS))
+    # Never leak the hidden scenario when running in blind practice mode.
+    if manifest is not None and bool(manifest.get("is_blind")):
+        case_display_label = SCENARIO_LABELS["blind"]
+    elif manifest is not None and manifest.get("actual_scenario"):
+        case_display_label = _map_label(manifest["actual_scenario"], SCENARIO_LABELS)
+    else:
+        case_display_label = _map_label(cfg.scenario, SCENARIO_LABELS)
 
-    round_df = _format_date_col(jet.round_sum)
+    wk_df = _attach_mat_label(_format_date_col(jet.weekend_holiday))
+    if not wk_df.empty:
+        wk_df["flag_reason_label"] = wk_df["flag_reason"].apply(
+            lambda v: _map_label(v, WEEKEND_LABELS)
+        )
+    else:
+        wk_df["flag_reason_label"] = pd.Series(dtype="str")
 
-    sod_df = _format_date_col(jet.sod_conflicts)
-    sod_df["conflict_type_label"] = sod_df["conflict_type"].apply(
-        lambda v: _map_label(v, SOD_LABELS)
-    )
-    sod_df["preparer_role_label"] = sod_df["preparer_role"].apply(
-        lambda v: _map_label(v, ROLE_LABELS)
-    )
-    sod_df["approver_role_label"] = sod_df["approver_role"].apply(
-        lambda v: _map_label(v, ROLE_LABELS)
-    )
+    round_df = _attach_mat_label(_format_date_col(jet.round_sum))
 
-    dup_df = jet.duplicate_vendors.copy()
-    dup_df["match_type_label"] = dup_df["match_type"].apply(
-        lambda v: _map_label(v, VENDOR_MATCH_LABELS)
-    )
+    sod_df = _attach_mat_label(_format_date_col(jet.sod_conflicts))
+    if not sod_df.empty:
+        sod_df["conflict_type_label"] = sod_df["conflict_type"].apply(
+            lambda v: _map_label(v, SOD_LABELS)
+        )
+        sod_df["preparer_role_label"] = sod_df["preparer_role"].apply(
+            lambda v: _map_label(v, ROLE_LABELS)
+        )
+        sod_df["approver_role_label"] = sod_df["approver_role"].apply(
+            lambda v: _map_label(v, ROLE_LABELS)
+        )
+    else:
+        sod_df["conflict_type_label"] = pd.Series(dtype="str")
+        sod_df["preparer_role_label"] = pd.Series(dtype="str")
+        sod_df["approver_role_label"] = pd.Series(dtype="str")
+
+    dup_df = _attach_mat_label(jet.duplicate_vendors)
+    if not dup_df.empty:
+        dup_df["match_type_label"] = dup_df["match_type"].apply(
+            lambda v: _map_label(v, VENDOR_MATCH_LABELS)
+        )
+    else:
+        dup_df["match_type_label"] = pd.Series(dtype="str")
 
     benford_rows = _prepare_benford_rows(jet.benford.digits_df)
     axis_max_pct = int(benford_rows[0]["axis_max_pct"]) if benford_rows else 35
 
     summary = {
         "weekend_holiday_count": int(len(jet.weekend_holiday)),
-        "weekend_holiday_exposure": float(jet.weekend_holiday["je_amount"].sum()),
+        "weekend_holiday_exposure": float(jet.weekend_holiday["je_amount"].sum())
+        if not jet.weekend_holiday.empty
+        else 0.0,
         "round_sum_count": int(len(jet.round_sum)),
-        "round_sum_exposure": float(jet.round_sum["je_amount"].sum()),
+        "round_sum_exposure": float(jet.round_sum["je_amount"].sum())
+        if not jet.round_sum.empty
+        else 0.0,
         "sod_count": int(len(jet.sod_conflicts)),
-        "sod_exposure": float(jet.sod_conflicts["je_amount"].sum()),
+        "sod_exposure": float(jet.sod_conflicts["je_amount"].sum())
+        if not jet.sod_conflicts.empty
+        else 0.0,
         "dup_vendor_count": int(len(jet.duplicate_vendors)),
-        "dup_vendor_exposure": float(jet.duplicate_vendors["combined_spend"].sum()),
+        "dup_vendor_exposure": float(jet.duplicate_vendors["combined_spend"].sum())
+        if not jet.duplicate_vendors.empty
+        else 0.0,
         "total_exceptions": int(
             len(jet.weekend_holiday)
             + len(jet.round_sum)
@@ -222,6 +299,7 @@ def export_workpaper(
             + len(jet.duplicate_vendors)
         ),
         "period_span": period_span,
+        "case_display_label": case_display_label,
         "benford_conformity_label": _map_label(jet.benford.conformity_band, CONFORMITY_LABELS),
         "benford_axis_max_pct": axis_max_pct,
         "benford_ticks": [
@@ -237,8 +315,10 @@ def export_workpaper(
         config=cfg,
         generated_at=datetime.now(UTC).strftime("%Y-%m-%d %H:%M"),
         financials=financials,
+        materiality=financials.materiality,
         schedule_rows=schedule_rows,
         bs_rows=bs_rows,
+        beneish_rows=beneish_rows,
         latest_eq=latest_eq,
         benford=jet.benford,
         benford_rows=benford_rows,

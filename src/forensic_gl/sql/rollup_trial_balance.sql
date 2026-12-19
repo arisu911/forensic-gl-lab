@@ -95,6 +95,7 @@ WITH opening_snapshot AS (
         ROUND(COALESCE(SUM(CASE WHEN account_code = '1200' THEN debit - credit ELSE 0 END), 0), 2) AS inventory,
         ROUND(COALESCE(SUM(CASE WHEN account_code = '1500' THEN debit - credit ELSE 0 END), 0), 2) AS gross_ppe,
         ROUND(COALESCE(SUM(CASE WHEN account_code = '1590' THEN debit - credit ELSE 0 END), 0), 2) AS accum_depr,
+        ROUND(COALESCE(SUM(CASE WHEN account_code = '1600' THEN debit - credit ELSE 0 END), 0), 2) AS deferred_project_costs,
         ROUND(COALESCE(SUM(CASE WHEN account_code = '2000' THEN credit - debit ELSE 0 END), 0), 2) AS trade_payables,
         ROUND(COALESCE(SUM(CASE WHEN account_code = '2100' THEN credit - debit ELSE 0 END), 0), 2) AS accrued_expenses,
         ROUND(COALESCE(SUM(CASE WHEN account_code = '2200' THEN credit - debit ELSE 0 END), 0), 2) AS tax_payable,
@@ -118,6 +119,7 @@ year_end_bs AS (
         ROUND(COALESCE(SUM(CASE WHEN gl.account_code = '1200' THEN gl.debit - gl.credit ELSE 0 END), 0), 2) AS inventory,
         ROUND(COALESCE(SUM(CASE WHEN gl.account_code = '1500' THEN gl.debit - gl.credit ELSE 0 END), 0), 2) AS gross_ppe,
         ROUND(COALESCE(SUM(CASE WHEN gl.account_code = '1590' THEN gl.debit - gl.credit ELSE 0 END), 0), 2) AS accum_depr,
+        ROUND(COALESCE(SUM(CASE WHEN gl.account_code = '1600' THEN gl.debit - gl.credit ELSE 0 END), 0), 2) AS deferred_project_costs,
         ROUND(COALESCE(SUM(CASE WHEN gl.account_code = '2000' THEN gl.credit - gl.debit ELSE 0 END), 0), 2) AS trade_payables,
         ROUND(COALESCE(SUM(CASE WHEN gl.account_code = '2100' THEN gl.credit - gl.debit ELSE 0 END), 0), 2) AS accrued_expenses,
         ROUND(COALESCE(SUM(CASE WHEN gl.account_code = '2200' THEN gl.credit - gl.debit ELSE 0 END), 0), 2) AS tax_payable,
@@ -144,20 +146,23 @@ SELECT
     cash,
     trade_receivables,
     inventory,
+    ROUND(cash + trade_receivables + inventory, 2) AS current_assets,
     gross_ppe,
     accum_depr,
     ROUND(gross_ppe + accum_depr, 2) AS net_ppe,
-    ROUND(cash + trade_receivables + inventory + gross_ppe + accum_depr, 2) AS total_assets,
+    deferred_project_costs,
+    ROUND(cash + trade_receivables + inventory + gross_ppe + accum_depr + deferred_project_costs, 2) AS total_assets,
     trade_payables,
     accrued_expenses,
     tax_payable,
+    ROUND(trade_payables + accrued_expenses + tax_payable, 2) AS current_liabilities,
     long_term_loan,
     ROUND(trade_payables + accrued_expenses + tax_payable + long_term_loan, 2) AS total_liabilities,
     share_capital,
     ROUND(posted_retained_earnings + cumulative_net_income, 2) AS retained_earnings_total,
     ROUND(share_capital + posted_retained_earnings + cumulative_net_income, 2) AS total_equity,
     ROUND(
-        (cash + trade_receivables + inventory + gross_ppe + accum_depr)
+        (cash + trade_receivables + inventory + gross_ppe + accum_depr + deferred_project_costs)
         - (
             (trade_payables + accrued_expenses + tax_payable + long_term_loan)
             + (share_capital + posted_retained_earnings + cumulative_net_income)

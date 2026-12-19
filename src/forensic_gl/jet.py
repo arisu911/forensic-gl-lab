@@ -10,6 +10,7 @@ import pandas as pd
 from scipy.stats import chisquare
 
 from forensic_gl.config import AuditConfig
+from forensic_gl.financials import MaterialityBenchmarks, classify_materiality
 from forensic_gl.warehouse import load_sql_resource, parse_named_sql
 
 
@@ -44,6 +45,30 @@ def _nigrini_band(mad: float) -> str:
     if mad < 0.015:
         return "MARGINALLY_ACCEPTABLE"
     return "NONCONFORMITY"
+
+
+def _attach_materiality(
+    df: pd.DataFrame,
+    amount_col: str,
+    materiality: MaterialityBenchmarks | None,
+) -> pd.DataFrame:
+    out = df.copy()
+    if materiality is None:
+        return out
+    if out.empty:
+        out["materiality_tier"] = pd.Series(dtype="str")
+        return out
+    out["materiality_tier"] = out[amount_col].apply(
+        lambda val: classify_materiality(float(val), materiality)
+    )
+    tier_rank = {"ABOVE_PM": 0, "MONITOR": 1, "TRIVIAL": 2}
+    out["_mat_rank"] = out["materiality_tier"].map(tier_rank).fillna(3)
+    out = (
+        out.sort_values(["_mat_rank", amount_col], ascending=[True, False], kind="mergesort")
+        .drop(columns=["_mat_rank"])
+        .reset_index(drop=True)
+    )
+    return out
 
 
 def run_benford_test(conn: duckdb.DuckDBPyConnection, sql: str, min_amount: float) -> BenfordSummary:
@@ -88,21 +113,41 @@ def run_benford_test(conn: duckdb.DuckDBPyConnection, sql: str, min_amount: floa
     )
 
 
-def run_jet_suite(conn: duckdb.DuckDBPyConnection, config: AuditConfig | None = None) -> JETResults:
-    """Execute all SQL JET checks plus Benford's Law analysis."""
+def run_jet_suite(
+    conn: duckdb.DuckDBPyConnection,
+    config: AuditConfig | None = None,
+    materiality: MaterialityBenchmarks | None = None,
+) -> JETResults:
+    """Execute all SQL JET checks plus Benford's Law analysis, optionally tiered by ISA 320."""
     cfg = config or AuditConfig()
     queries = parse_named_sql(load_sql_resource("jet_rules.sql"))
 
-    weekend_holiday = conn.execute(queries["weekend_holiday"]).fetch_df()
-    round_sum = conn.execute(
-        queries["round_sum"],
-        [cfg.round_sum_min_amount, cfg.round_sum_multiple],
-    ).fetch_df()
-    sod_conflicts = conn.execute(queries["sod_conflicts"]).fetch_df()
-    duplicate_vendors = conn.execute(
-        queries["duplicate_vendors"],
-        [cfg.vendor_similarity_threshold, cfg.vendor_similarity_threshold],
-    ).fetch_df()
+    weekend_holiday = _attach_materiality(
+        conn.execute(queries["weekend_holiday"]).fetch_df(),
+        "je_amount",
+        materiality,
+    )
+    round_sum = _attach_materiality(
+        conn.execute(
+            queries["round_sum"],
+            [cfg.round_sum_min_amount, cfg.round_sum_multiple],
+        ).fetch_df(),
+        "je_amount",
+        materiality,
+    )
+    sod_conflicts = _attach_materiality(
+        conn.execute(queries["sod_conflicts"]).fetch_df(),
+        "je_amount",
+        materiality,
+    )
+    duplicate_vendors = _attach_materiality(
+        conn.execute(
+            queries["duplicate_vendors"],
+            [cfg.vendor_similarity_threshold, cfg.vendor_similarity_threshold],
+        ).fetch_df(),
+        "combined_spend",
+        materiality,
+    )
     benford = run_benford_test(conn, queries["benford_digits"], cfg.benford_min_amount)
 
     return JETResults(

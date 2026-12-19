@@ -1,4 +1,4 @@
-"""DuckDB in-memory warehouse loader for forensic GL Parquet tables."""
+"""DuckDB warehouse loader for forensic GL Parquet tables (in-memory or persistent)."""
 
 from __future__ import annotations
 
@@ -48,10 +48,25 @@ def _resolve_table_path(data_dir: Path, stem: str) -> Path:
     return candidate
 
 
-def open_warehouse(data_dir: Path, config: AuditConfig | None = None) -> duckdb.DuckDBPyConnection:
-    """Open an in-memory DuckDB connection, load Parquet tables, and build rollup views."""
+def open_warehouse(
+    data_dir: Path,
+    config: AuditConfig | None = None,
+    db_path: Path | None = None,
+) -> duckdb.DuckDBPyConnection:
+    """Open a DuckDB connection, load the 4 GL Parquet tables, and build all SQL views.
+
+    Note: `ground_truth.parquet` is deliberately never loaded into the warehouse so
+    practitioners can query `audit_lab.duckdb` without spoiling blind cases.
+    """
     cfg = config or AuditConfig()
-    conn = duckdb.connect(database=":memory:")
+    if db_path is not None:
+        resolved_db = Path(db_path).resolve()
+        resolved_db.parent.mkdir(parents=True, exist_ok=True)
+        if resolved_db.exists():
+            resolved_db.unlink()
+        conn = duckdb.connect(database=str(resolved_db))
+    else:
+        conn = duckdb.connect(database=":memory:")
 
     required_tables = ("chart_of_accounts", "users", "vendors", "general_ledger")
     for table_name in required_tables:
@@ -73,4 +88,5 @@ def open_warehouse(data_dir: Path, config: AuditConfig | None = None) -> duckdb.
 
     conn.execute(load_sql_resource("rollup_trial_balance.sql"))
     conn.execute(load_sql_resource("earnings_quality.sql"))
+    conn.execute(load_sql_resource("beneish_m_score.sql"))
     return conn

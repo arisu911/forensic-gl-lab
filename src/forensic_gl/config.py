@@ -4,6 +4,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+REAL_SCENARIOS: tuple[str, ...] = (
+    "channel-stuffing",
+    "clean",
+    "vendor-kickback",
+    "capex-manipulation",
+)
+VALID_SCENARIOS: tuple[str, ...] = (*REAL_SCENARIOS, "blind")
+
 DEFAULT_MALAYSIAN_HOLIDAYS: tuple[str, ...] = (
     # FY2025 major fixed Malaysian public holidays
     "2025-01-01",
@@ -22,9 +30,10 @@ DEFAULT_MALAYSIAN_HOLIDAYS: tuple[str, ...] = (
 
 @dataclass(frozen=True)
 class AuditConfig:
-    """Deterministic audit rule thresholds and calendar settings."""
+    """Deterministic audit rule thresholds, materiality benchmarks, and calendar settings."""
 
     seed: int = 42
+    scenario: str = "channel-stuffing"
     currency: str = "MYR"
     round_sum_min_amount: float = 10_000.0
     round_sum_multiple: float = 1_000.0
@@ -33,4 +42,10 @@ class AuditConfig:
     sloan_elevated_threshold: float = 0.05
     sloan_high_threshold: float = 0.08
     ocf_ni_low_threshold: float = 0.70
+    overall_materiality_pbt_pct: float = 0.05
+    overall_materiality_rev_fallback_pct: float = 0.01
+    performance_materiality_pct: float = 0.75
+    clearly_trivial_pct: float = 0.05
+    beneish_high_threshold: float = -1.78
+    beneish_elevated_threshold: float = -2.22
     malaysian_holidays: tuple[str, ...] = DEFAULT_MALAYSIAN_HOLIDAYS
